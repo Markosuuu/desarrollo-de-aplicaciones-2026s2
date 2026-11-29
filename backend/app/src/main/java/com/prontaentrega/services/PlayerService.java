@@ -1,6 +1,8 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
+import com.prontaentrega.metrics.metricsTypes.CountedOperation;
+import com.prontaentrega.metrics.metricsTypes.TimedOperation;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;
 import com.prontaentrega.models.jugadores.Liga;
 import com.prontaentrega.persistence.PersistenceManager;
@@ -70,6 +72,7 @@ public class PlayerService {
      */
     @Transactional
     @Auditable("refreshFromWhoScored")
+    @TimedOperation("jugadores.scrapping")
     public RefreshCatalogResponse refreshFromWhoScored() {
         LocalDateTime updatedAt = LocalDateTime.now(ZoneId.systemDefault());
         final int pageSize = 200;
@@ -125,6 +128,7 @@ public class PlayerService {
 
     @Transactional
     @Auditable("searchById")
+    @CountedOperation("jugadores.busquedasPorId")
     public BolsaDeJugador searchById(UUID id) {
         return jugadorRepository.findById(id)
                 .orElseThrow(() -> new JugadorNoEncontradoException("Jugador no encontrado: " + id));

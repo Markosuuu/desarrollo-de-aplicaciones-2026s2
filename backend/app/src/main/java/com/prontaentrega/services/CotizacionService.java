@@ -1,6 +1,7 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
+import com.prontaentrega.metrics.metricsTypes.TimedOperation;
 import com.prontaentrega.models.cotizacion.*;
 import com.prontaentrega.models.exception.DatosValoracionInvalidaException;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;
@@ -68,6 +69,7 @@ public class CotizacionService {
 
     @Transactional(isolation = Isolation.REPEATABLE_READ)
     @Auditable("recalcularEstrategiaActiva")
+    @TimedOperation("cotizacion.recalculo.tiempo")
     public ResultadoRecotizacion recalcularEstrategiaActiva() {
         EstrategiaActiva estrategiaActiva = obtenerEstrategiaActiva();
 
