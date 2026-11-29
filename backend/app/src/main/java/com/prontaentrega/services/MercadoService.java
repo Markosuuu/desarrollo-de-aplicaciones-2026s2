@@ -29,9 +29,7 @@ import com.prontaentrega.services.dto.ResumenInventarioTokensResponse;
 import com.prontaentrega.services.exceptions.auth.UsuarioNoEncontradoException;
 import com.prontaentrega.services.exceptions.jugadores.JugadorNoEncontradoException;
 import com.prontaentrega.services.exceptions.mercado.*;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.Gauge;
-import io.micrometer.core.instrument.MeterRegistry;
+import com.prontaentrega.services.metricas.MercadoMetrics;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -39,9 +37,6 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Servicio para manejar la lógica del marketplace, incluyendo la compra y venta de tokens.
- */
 @Service
 public class MercadoService {
     private final AnuncioVentaRepository anuncioVentaRepository;
@@ -50,8 +45,7 @@ public class MercadoService {
     private final JugadorRepository jugadorRepository;
     private final OperacionRepository operacionRepository;
 
-    private final Counter comprasCounter;
-    private final Counter comprasSuperCounter;
+    private final MercadoMetrics metricas;
 
     private static final String JUGADOR_NO_ENCONTRADO = "Jugador no encontrado con el id: ";
 
@@ -60,27 +54,14 @@ public class MercadoService {
                           UsuarioRepository usuarioRepository,
                           JugadorRepository jugadorRepository,
                           OperacionRepository operacionRepository,
-                          MeterRegistry meterRegistry) {
+                          MercadoMetrics metricas) {
         this.anuncioVentaRepository = anuncioVentaRepository;
         this.inventarioUsuarioRepository = inventarioUsuarioRepository;
         this.usuarioRepository = usuarioRepository;
         this.jugadorRepository = jugadorRepository;
         this.operacionRepository = operacionRepository;
 
-        this.comprasCounter = Counter.builder("mercado.compras")
-                .description("Compras de tokens entre usuarios")
-                .tag("tipo", "normal")
-                .register(meterRegistry);
-
-        this.comprasSuperCounter = Counter.builder("mercado.compras")
-                .description("Compras de tokens al super usuario")
-                .tag("tipo", "super")
-                .register(meterRegistry);
-
-        Gauge.builder("mercado.anuncios.pendientes",
-                        () -> anuncioVentaRepository.countByEstado(EstadoAnuncioVenta.PENDIENTE))
-                .description("Anuncios de venta pendientes")
-                .register(meterRegistry);
+        this.metricas = metricas;
     }
 
     /**
@@ -199,7 +180,7 @@ public class MercadoService {
         operacionRepository.save(compra);
         operacionRepository.save(venta);
 
-        comprasCounter.increment();
+        metricas.compraRealizada();
     }
 
     /**
@@ -288,7 +269,7 @@ public class MercadoService {
 
         operacionRepository.save(compra);
 
-        comprasSuperCounter.increment();
+        metricas.compraSuperRealizada();
     }
 
     /**
