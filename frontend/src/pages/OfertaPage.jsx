@@ -5,6 +5,7 @@ import { fetchUserInventory } from "../api/userApi";
 import { useAuth } from "../context/AuthContext";
 import "../styles/mercadoPage.css";
 import { toast } from "react-toastify";
+import { countMetric } from "../api/metricsApi";
 
 const numberFormatter = new Intl.NumberFormat("es-AR", {
   maximumFractionDigits: 2,
@@ -120,6 +121,8 @@ export default function OfertaPage() {
 
   const handleBuy = async (event) => {
     event.preventDefault();
+    countMetric("/metrics/page-views/intentosDeCompra" , token)
+
     if (!listing || isOwner || !isPending || submitting) return;
 
     if (

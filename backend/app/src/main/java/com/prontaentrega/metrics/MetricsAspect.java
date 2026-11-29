@@ -1,6 +1,7 @@
 package com.prontaentrega.metrics;
 
 import com.prontaentrega.metrics.metricsTypes.CountedOperation;
+import com.prontaentrega.metrics.metricsTypes.PageView;
 import com.prontaentrega.metrics.metricsTypes.TimedOperation;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -43,6 +44,16 @@ public class MetricsAspect {
     public void contarOperacion(CountedOperation countedOperation) {
 
         Counter.builder(countedOperation.value())
+                .register(meterRegistry)
+                .increment();
+    }
+
+    @AfterReturning("@annotation(pageView)")
+    public void registrarPageView(PageView pageView) {
+
+        Counter.builder("frontend.page.views")
+                .tag("page", pageView.value())
+                .description("Cantidad de interacciones con la página del frontend")
                 .register(meterRegistry)
                 .increment();
     }
