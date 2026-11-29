@@ -11,7 +11,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
@@ -70,6 +72,54 @@ public class FrontendMetricsControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/metrics/page-views/intentosDeCompra")
                         .header("Authorization", "Bearer "+ getToken()))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void PageViewsMercadoIncrementsInOneItsMetrics() throws Exception {
+        String token = getToken();
+
+        mockMvc.perform(post("/api/metrics/page-views/mercado")
+                        .header("Authorization", "Bearer "+ token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/actuator/metrics/frontend.page.views?tag=page:/mercado")
+                        .param("tag", "page:/mercado")
+                        .header("Authorization", "Bearer "+ token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.measurements[0].statistic").value("COUNT"))
+                .andExpect(jsonPath("$.measurements[0].value").isNumber());
+    }
+
+    @Test
+    void PageViewsSubastaIncrementsInOneItsMetrics() throws Exception {
+        String token = getToken();
+
+        mockMvc.perform(post("/api/metrics/page-views/subastas")
+                        .header("Authorization", "Bearer "+ token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/actuator/metrics/frontend.page.views")
+                        .param("tag", "page:/subasta")
+                        .header("Authorization", "Bearer "+ token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.measurements[0].statistic").value("COUNT"))
+                .andExpect(jsonPath("$.measurements[0].value").isNumber());
+    }
+
+    @Test
+    void intentosDeCompraSubastaIncrementsInOneItsMetrics() throws Exception {
+        String token = getToken();
+
+        mockMvc.perform(post("/api/metrics/page-views/intentosDeCompra")
+                        .header("Authorization", "Bearer "+ token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/actuator/metrics/frontend.page.views")
+                        .param("tag", "page:/intentosDeCompra")
+                        .header("Authorization", "Bearer "+ token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.measurements[0].statistic").value("COUNT"))
+                .andExpect(jsonPath("$.measurements[0].value").isNumber());
     }
 
     @AfterEach
