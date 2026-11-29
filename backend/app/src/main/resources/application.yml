@@ -63,7 +63,7 @@ management:
 info:
   app:
     name: Pronta entrega
-    description: Plataforma de cotización para la compra y venta de tokens de jugadores de fútbol y subastas de jugadores
+    description: Plataforma de cotización para la compra, venta y subasta de tokens de jugadores de fútbol
     version: 1.3.0
     author1: Ian Ghioni
     author2: Marcos Diaz
