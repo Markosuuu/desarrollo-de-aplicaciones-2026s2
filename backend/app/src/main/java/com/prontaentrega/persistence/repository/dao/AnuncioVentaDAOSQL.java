@@ -18,4 +18,6 @@ public interface AnuncioVentaDAOSQL extends JpaRepository<AnuncioVentaDTOSQL, UU
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from AnuncioVenta a where a.id = :id")
     Optional<AnuncioVentaDTOSQL> findByIdForUpdate(@Param("id") UUID id);
+
+    long countByEstado(EstadoAnuncioVenta estado);
 }
