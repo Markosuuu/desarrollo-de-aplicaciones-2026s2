@@ -93,9 +93,9 @@ export default function PlayerPage() {
 
   const handleBuy = async (event) => {
     event.preventDefault();
-    if (submitting) return;
+    countMetric("/metrics/page-views/intentosDeCompra" , token)
 
-    await countMetric("/metrics/page-views/intentosDeCompra" , token)
+    if (submitting) return;
 
     if (
       !Number.isInteger(cantidadAComprar) ||
