@@ -121,7 +121,7 @@ export default function OfertaPage() {
 
   const handleBuy = async (event) => {
     event.preventDefault();
-    countMetric("/metrics/page-views/intentosDeCompra" , token)
+    void countMetric("/metrics/page-views/intentosDeCompra" , token)
 
     if (!listing || isOwner || !isPending || submitting) return;
 

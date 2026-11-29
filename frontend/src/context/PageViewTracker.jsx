@@ -21,7 +21,7 @@ export default function PageViewTracker() {
             return
         };
 
-        countMetric(endpoint, token)
+        void countMetric(endpoint, token)
 
     }, [location.pathname, token]);
 
