@@ -1,6 +1,7 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
+import com.prontaentrega.metrics.metricsTypes.TimedOperation;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;
 import com.prontaentrega.models.mercado.InventarioUsuario;
 import com.prontaentrega.models.subastas.Oferta;
@@ -195,6 +196,7 @@ public class SubastaService {
     }
 
     @Transactional
+    @TimedOperation("subastas.resolucion.tiempo")
     public void resolverSubastasVencidas() {
         List<Subasta> subastasVencidas = subastaRepository.getSubastasVencidasActivas();
 

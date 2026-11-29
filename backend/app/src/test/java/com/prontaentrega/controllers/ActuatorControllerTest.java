@@ -4,6 +4,7 @@ import com.prontaentrega.persistence.repository.UsuarioRepository;
 import com.prontaentrega.services.AuthService;
 import com.prontaentrega.utils.AbstractIntegrationTest;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

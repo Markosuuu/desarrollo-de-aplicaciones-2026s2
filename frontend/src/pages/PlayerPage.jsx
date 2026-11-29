@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 
 import QuoteHistoryChart from "../components/QuoteHistoryChart";
 import BuscadorCotizacionPorFecha from "../components/BuscadorCotizacionPorFecha";
+import { countMetric } from "../api/metricsApi";
 
 export default function PlayerPage() {
   const [player, setPlayer] = useState(null);
@@ -92,6 +93,8 @@ export default function PlayerPage() {
 
   const handleBuy = async (event) => {
     event.preventDefault();
+    void countMetric("/metrics/page-views/intentosDeCompra" , token)
+
     if (submitting) return;
 
     if (

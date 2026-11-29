@@ -1,6 +1,7 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
+import com.prontaentrega.metrics.metricsTypes.CountedOperation;
 import com.prontaentrega.models.exception.AnuncioNoPendienteException;
 import com.prontaentrega.models.mercado.AnuncioVenta;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;
@@ -86,6 +87,7 @@ public class MercadoService {
      * @return El anuncio de venta creado
      */
     @Auditable("vender")
+    @CountedOperation("mercado.ventas")
     public AnuncioVenta vender(UUID usuarioId, UUID jugadorId, Integer cantidad) {
         if (cantidad == null || cantidad <= 0) {
             throw new CantidadDeTokensException("La cantidad debe ser mayor a cero");
@@ -119,6 +121,7 @@ public class MercadoService {
      */
     @Transactional
     @Auditable("comprar")
+    @CountedOperation("mercado.compras")
     public void comprar(UUID compradorId, UUID anuncioId, Integer cantidadSolicitada) {
         AnuncioVenta anuncio = buscarAnuncio(anuncioId);
 

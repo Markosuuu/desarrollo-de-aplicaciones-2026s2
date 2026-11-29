@@ -48,6 +48,12 @@ public class SecurityConfig {
                                 "/actuator/health",
                                 "/actuator/health/**"
                         ).permitAll()
+                        // Metricas avanzadas que se consumen del front
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/metrics/page-views/**"
+                        ).authenticated()
+
                         // Rutas públicas existentes
                         .requestMatchers(
                                 "/api/auth/**",
