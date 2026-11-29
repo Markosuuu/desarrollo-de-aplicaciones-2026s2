@@ -14,4 +14,6 @@ public interface AnuncioVentaRepository {
     Page<AnuncioVenta> findByEstado(EstadoAnuncioVenta estado, Pageable pageable);
     Long count();
     void deleteAll();
+
+    long countByEstado(EstadoAnuncioVenta estado);
 }

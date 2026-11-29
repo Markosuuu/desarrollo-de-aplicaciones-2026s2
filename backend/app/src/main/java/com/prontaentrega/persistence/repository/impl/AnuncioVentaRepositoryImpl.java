@@ -66,4 +66,9 @@ public class AnuncioVentaRepositoryImpl implements AnuncioVentaRepository {
     public void deleteAll() {
         dao.deleteAll();
     }
+
+    @Override
+    public long countByEstado(EstadoAnuncioVenta estado) {
+        return dao.countByEstado(estado);
+    }
 }

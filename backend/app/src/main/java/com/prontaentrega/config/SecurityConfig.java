@@ -46,7 +46,8 @@ public class SecurityConfig {
                         // Actuator: health checks públicos
                         .requestMatchers(
                                 "/actuator/health",
-                                "/actuator/health/**"
+                                "/actuator/health/**",
+                                "/actuator/prometheus"
                         ).permitAll()
                         // Rutas públicas existentes
                         .requestMatchers(

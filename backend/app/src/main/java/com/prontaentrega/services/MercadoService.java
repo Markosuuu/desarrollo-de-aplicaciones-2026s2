@@ -30,6 +30,7 @@ import com.prontaentrega.services.exceptions.auth.UsuarioNoEncontradoException;
 import com.prontaentrega.services.exceptions.jugadores.JugadorNoEncontradoException;
 import com.prontaentrega.services.exceptions.mercado.*;
 import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -74,6 +75,11 @@ public class MercadoService {
         this.comprasSuperCounter = Counter.builder("mercado.compras")
                 .description("Compras de tokens al super usuario")
                 .tag("tipo", "super")
+                .register(meterRegistry);
+
+        Gauge.builder("mercado.anuncios.pendientes",
+                        () -> anuncioVentaRepository.countByEstado(EstadoAnuncioVenta.PENDIENTE))
+                .description("Anuncios de venta pendientes")
                 .register(meterRegistry);
     }
 
