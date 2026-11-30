@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { fetchPlayers } from "../api/playerApi";
 import { useAuth } from "../context/AuthContext";
 import { Blobatar } from "@blobatar/react";
@@ -9,20 +9,31 @@ import liga_fr from "../assets/liga-fr.png";
 import liga_it from "../assets/liga-it.png";
 import liga_en from "../assets/liga-en.png";
 import { useNavigate, Link } from "react-router-dom";
+import { LIGAS } from "../constants/ligas";
 
 const PAGE_SIZE = 20;
 
 export default function HomePage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [players, setPlayers] = useState([]);
   const [page, setPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchName, setSearchName] = useState("");
+  const [searchEquipo, setSearchEquipo] = useState("");
+  const [searchLiga, setSearchLiga] = useState("");
+
+  const DEBOUNCE_MS = 400;
+
+  const [debouncedName, setDebouncedName] = useState("");
+  const [debouncedEquipo, setDebouncedEquipo] = useState("");
+  const appliedFilters = useRef({ nombre: "", equipo: "" });
+
   const [pagination, setPagination] = useState({
     pagina: 1,
     porPagina: PAGE_SIZE,
     total: 0,
     totalPaginas: 1,
   });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -36,7 +47,9 @@ export default function HomePage() {
     fetchPlayers({
       page,
       perPage: PAGE_SIZE,
-      nombre: searchTerm.trim() || undefined,
+      nombre: debouncedName || undefined,
+      equipo: debouncedEquipo || undefined,
+      liga: searchLiga || undefined,
       token: token,
     })
       .then((response) => {
@@ -74,35 +87,52 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [page, searchTerm, token]);
+  }, [page, debouncedName, debouncedEquipo, searchLiga, token]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      const nombre = searchName.trim();
+      const equipo = searchEquipo.trim();
+      const previous = appliedFilters.current;
+
+      if (nombre === previous.nombre && equipo === previous.equipo) {
+        return;
+      }
+
+      appliedFilters.current = { nombre, equipo };
+      setDebouncedName(nombre);
+      setDebouncedEquipo(equipo);
+      setPage(1);
+    }, DEBOUNCE_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchName, searchEquipo]);
 
   const filteredPlayers = useMemo(() => {
-    const normalized = searchTerm.trim().toLowerCase();
-
-    if (!normalized) {
-      return players;
-    }
+    const normalizedName = searchName.trim().toLowerCase();
+    const normalizedEquipo = searchEquipo.trim().toLowerCase();
 
     return players.filter((player) => {
-      const searchableText = [
-        player.nombre,
-        player.equipo,
-        player.liga,
-        player.posicion,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
+      const matchesName =
+        !normalizedName ||
+        player.nombre?.toLowerCase().includes(normalizedName);
 
-      return searchableText.includes(normalized);
+      const matchesEquipo =
+        !normalizedEquipo ||
+        player.equipo?.toLowerCase().includes(normalizedEquipo);
+
+      return matchesName && matchesEquipo;
     });
-  }, [players, searchTerm]);
+  }, [players, searchName, searchEquipo]);
 
   const totalPages = Math.max(pagination.totalPaginas || 1, 1);
 
-  const handleSearch = (event) => {
-    setPage(1);
-    setSearchTerm(event.target.value);
+  const handleSearchName = (event) => {
+    setSearchName(event.target.value);
+  };
+
+  const handleSearchEquipo = (event) => {
+    setSearchEquipo(event.target.value);
   };
 
   const handlePageChange = (nextPage) => {
@@ -137,22 +167,46 @@ export default function HomePage() {
         </header>
 
         <section className="home-card catalog-card">
+          <div>
+            <h2>Catálogo de jugadores</h2>
+          </div>
           <div className="catalog-header">
-            <div>
-              <p className="welcome">
-                Bienvenido/a{user?.nombre ? `, ${user.nombre}` : ""}
-              </p>
-              <h2>Catálogo de jugadores</h2>
-            </div>
-
             <label className="search-field" aria-label="Buscar jugadores">
-              <span className="search-label">Buscar</span>
+              <span className="search-label">Buscar por nombre</span>
               <input
                 type="search"
-                value={searchTerm}
-                onChange={handleSearch}
-                placeholder="Nombre, equipo o liga"
+                value={searchName}
+                onChange={handleSearchName}
+                placeholder="Nombre"
               />
+            </label>
+            <label className="search-field" aria-label="Buscar jugadores">
+              <span className="search-label">Buscar por equipo</span>
+              <input
+                type="search"
+                value={searchEquipo}
+                onChange={handleSearchEquipo}
+                placeholder="Equipo"
+              />
+            </label>
+            <label className="search-field">
+              <span className="search-label">Filtrar por Liga</span>
+
+              <select
+                value={searchLiga}
+                onChange={(event) => {
+                  setPage(1);
+                  setSearchLiga(event.target.value);
+                }}
+              >
+                <option value="">Todas las ligas</option>
+
+                {LIGAS.map((liga) => (
+                  <option key={liga} value={liga}>
+                    {liga}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
 
@@ -182,7 +236,7 @@ export default function HomePage() {
                   <Link
                     key={player.id ?? `${player.nombre}-${player.equipo}`}
                     className="player-card"
-                    onClick={() => navigate('/player/'+player.id)}
+                    onClick={() => navigate("/player/" + player.id)}
                   >
                     <div className="player-card__top">
                       <span className="player-position">

@@ -30,8 +30,42 @@ logging:
   level:
     org.springframework.security: INFO
     com.prontaentrega: INFO
+    #org.springframework.cache: TRACE
+    #org.hibernate.SQL: DEBUG       # Habilitando esto se puede ver cada que se accede a la base o se usa la caché
 
 providers:
   whoscored:
     url: ${WHOSCORED_URL:https://www.whoscored.com/statisticsfeed/1/getplayerstatistics?category=summary&subcategory=offensive&statsAccumulationType=0&isCurrent=true&playerId=&teamIds=&matchId=&stageId=&tournamentOptions=2,3,4,5,22&sortBy=Rating&sortAscending=&age=&ageComparisonType=&appearances=&appearancesComparisonType=&field=Overall&nationality=&positionOptions=&timeOfTheGameEnd=&timeOfTheGameStart=&isMinApp=false&page=1&includeZeroValues=&numberOfPlayersToPick=10&incPens=}
     timeout-ms: ${WHOSCORED_TIMEOUT_MS:15000}
+
+
+
+# ACTUATOR... y ahora prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include:
+            - readinessState
+            - db
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Pronta entrega
+    description: Plataforma de cotización para la compra, venta y subasta de tokens de jugadores de fútbol
+    version: 1.3.0
+    author1: Ian Ghioni
+    author2: Marcos Diaz

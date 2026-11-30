@@ -13,6 +13,7 @@ import MercadoPage from "./pages/MercadoPage";
 import OfertaPage from "./pages/OfertaPage";
 import ListaSubastasPage from "./pages/ListaSubastaPage";
 import SubastaPage from "./pages/SubastaPage";
+import PageViewTracker from "./context/PageViewTracker";
 
 export default function App() {
   const { isAuthenticated } = useAuth();
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <>
       <ToastNotifications />
+      <PageViewTracker />
       <Routes>
         <Route
           path="/login"

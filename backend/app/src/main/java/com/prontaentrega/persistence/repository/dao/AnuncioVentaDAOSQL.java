@@ -1,7 +1,7 @@
 package com.prontaentrega.persistence.repository.dao;
 
-import com.prontaentrega.models.enums.EstadoAnuncioVenta;
-import com.prontaentrega.persistence.dto.AnuncioVentaDTOSQL;
+import com.prontaentrega.models.mercado.EstadoAnuncioVenta;
+import com.prontaentrega.persistence.dto.mercado.AnuncioVentaDTOSQL;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,4 +18,6 @@ public interface AnuncioVentaDAOSQL extends JpaRepository<AnuncioVentaDTOSQL, UU
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from AnuncioVenta a where a.id = :id")
     Optional<AnuncioVentaDTOSQL> findByIdForUpdate(@Param("id") UUID id);
+
+    long countByEstado(EstadoAnuncioVenta estado);
 }
