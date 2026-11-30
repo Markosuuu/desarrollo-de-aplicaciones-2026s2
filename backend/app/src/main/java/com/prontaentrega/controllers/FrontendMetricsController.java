@@ -1,6 +1,6 @@
 package com.prontaentrega.controllers;
 
-import com.prontaentrega.metrics.metricstypes.PageView;
+import com.prontaentrega.metrics.types.PageView;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

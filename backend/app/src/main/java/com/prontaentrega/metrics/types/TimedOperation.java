@@ -1,4 +1,4 @@
-package com.prontaentrega.metrics.metricstypes;
+package com.prontaentrega.metrics.types;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
