@@ -30,6 +30,8 @@ logging:
   level:
     org.springframework.security: INFO
     com.prontaentrega: INFO
+    #org.springframework.cache: TRACE
+    #org.hibernate.SQL: DEBUG       # Habilitando esto se puede ver cada que se accede a la base o se usa la caché
 
 providers:
   whoscored:

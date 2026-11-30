@@ -1,6 +1,7 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
+import com.prontaentrega.cache.CatalogoJugadoresModificadoEvent;
 import com.prontaentrega.metrics.metricsTypes.TimedOperation;
 import com.prontaentrega.models.cotizacion.*;
 import com.prontaentrega.models.exception.DatosValoracionInvalidaException;
@@ -17,10 +18,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import com.prontaentrega.services.exceptions.jugadores.JugadorNoEncontradoException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,13 +35,17 @@ public class CotizacionService {
     private final JugadorRepository jugadorRepository;
     private final Map<String, EstrategiaCotizacion> estrategias;
 
+
+    private final ApplicationEventPublisher eventPublisher;
+
     public CotizacionService(CotizacionRepository cotizacionRepository,
                              HistorialCotizacionRepository historialRepository,
                              JugadorRepository jugadorRepository,
-                             List<EstrategiaCotizacion> estrategias) throws EstrategiasInconsistentesException {
+                             List<EstrategiaCotizacion> estrategias, ApplicationEventPublisher eventPublisher) throws EstrategiasInconsistentesException {
         this.cotizacionRepository = cotizacionRepository;
         this.historialRepository = historialRepository;
         this.jugadorRepository = jugadorRepository;
+        this.eventPublisher = eventPublisher;
         this.estrategias = new HashMap<>();
 
         validacionesConstructor(cotizacionRepository, estrategias);
@@ -77,6 +82,8 @@ public class CotizacionService {
                 estrategiaActiva.strategy(),
                 estrategiaActiva.configuracion()
         );
+
+        eventPublisher.publishEvent(new CatalogoJugadoresModificadoEvent("cotizaciones"));
 
         return new ResultadoRecotizacion(
                 estrategiaActiva.strategyId(),
