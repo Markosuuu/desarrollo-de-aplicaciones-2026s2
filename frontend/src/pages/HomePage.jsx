@@ -9,6 +9,7 @@ import liga_fr from "../assets/liga-fr.png";
 import liga_it from "../assets/liga-it.png";
 import liga_en from "../assets/liga-en.png";
 import { useNavigate, Link } from "react-router-dom";
+import { LIGAS } from "../constants/ligas";
 
 const PAGE_SIZE = 20;
 
@@ -25,14 +26,6 @@ export default function HomePage() {
   const [debouncedName, setDebouncedName] = useState("");
   const [debouncedEquipo, setDebouncedEquipo] = useState("");
   const appliedFilters = useRef({ nombre: "", equipo: "" });
-
-  const LIGAS = [
-    "LaLiga",
-    "Bundesliga",
-    "Serie A",
-    "Premier League",
-    "Ligue 1",
-  ];
 
   const [pagination, setPagination] = useState({
     pagina: 1,
