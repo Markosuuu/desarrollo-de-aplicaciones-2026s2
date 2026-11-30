@@ -11,13 +11,12 @@ import java.util.UUID;
 
 @Getter
 @Setter
-@NoArgsConstructor
 @AllArgsConstructor
 public class HistorialCotizacion {
     private UUID id;
-    private UUID bolsaId;
-    private BigDecimal precio;
-    private LocalDateTime fecha;
+    private final UUID bolsaId;
+    private final BigDecimal precio;
+    private final LocalDateTime fecha;
 
     public HistorialCotizacion(UUID boldaId, BigDecimal precio, LocalDateTime fecha) {
         this.bolsaId = boldaId;

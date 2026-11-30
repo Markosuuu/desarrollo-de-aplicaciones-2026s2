@@ -38,7 +38,7 @@ class JugadorTest {
 
     @Test
     void actualizarEstadisticasShouldReplaceSportValues() {
-        EstadisticasDeportivas estadisticas = getEstadisticas();
+        estadisticas = getEstadisticas();
         BolsaDeJugador bolsaJugador = BolsaDeJugador.desdeEstadisticas(estadisticas, LocalDateTime.now());
 
         bolsaJugador.getEstadisticasDeportivas().getJugador().actualizar(
@@ -118,7 +118,7 @@ class JugadorTest {
 
     @Test
     void actualizarEstadisticasShouldReplaceAllStatValues() {
-        EstadisticasDeportivas estadisticas = getEstadisticas();
+        estadisticas = getEstadisticas();
 
         BolsaDeJugador bolsaJugador = BolsaDeJugador.desdeEstadisticas(estadisticas, LocalDateTime.now());
 
@@ -170,7 +170,7 @@ class JugadorTest {
 
     @Test
     void actualizarEstadisticasShouldPreserveMarketValues() {
-        EstadisticasDeportivas estadisticas = getEstadisticas();
+        estadisticas = getEstadisticas();
 
         BolsaDeJugador bolsaJugador = BolsaDeJugador.desdeEstadisticas(estadisticas, LocalDateTime.now());
 

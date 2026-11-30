@@ -1,8 +1,8 @@
 package com.prontaentrega.metrics;
 
-import com.prontaentrega.metrics.metricsTypes.CountedOperation;
-import com.prontaentrega.metrics.metricsTypes.PageView;
-import com.prontaentrega.metrics.metricsTypes.TimedOperation;
+import com.prontaentrega.metrics.metricstypes.CountedOperation;
+import com.prontaentrega.metrics.metricstypes.PageView;
+import com.prontaentrega.metrics.metricstypes.TimedOperation;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;

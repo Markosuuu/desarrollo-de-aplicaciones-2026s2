@@ -1,7 +1,7 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
-import com.prontaentrega.metrics.metricsTypes.TimedOperation;
+import com.prontaentrega.metrics.metricstypes.TimedOperation;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;
 import com.prontaentrega.models.mercado.InventarioUsuario;
 import com.prontaentrega.models.subastas.Oferta;

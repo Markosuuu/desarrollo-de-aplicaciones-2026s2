@@ -2,7 +2,7 @@ package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
 import com.prontaentrega.cache.CatalogoJugadoresModificadoEvent;
-import com.prontaentrega.metrics.metricsTypes.TimedOperation;
+import com.prontaentrega.metrics.metricstypes.TimedOperation;
 import com.prontaentrega.models.cotizacion.*;
 import com.prontaentrega.models.exception.DatosValoracionInvalidaException;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;

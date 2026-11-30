@@ -1,7 +1,7 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
-import com.prontaentrega.metrics.metricsTypes.CountedOperation;
+import com.prontaentrega.metrics.metricstypes.CountedOperation;
 import com.prontaentrega.models.exception.AnuncioNoPendienteException;
 import com.prontaentrega.models.mercado.AnuncioVenta;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;
