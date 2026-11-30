@@ -25,7 +25,6 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@NoArgsConstructor
 public class BolsaDeJugador {
     private UUID id;
     private EstadisticasDeportivas estadisticasDeportivas;
@@ -71,8 +70,11 @@ public class BolsaDeJugador {
     }
 
     public BigDecimal calcularPrecioFinal(Integer cantidad) {
-        BigDecimal actual = this.cotizacionActual;
+        return this.cotizacionActual.multiply(BigDecimal.valueOf(cantidad));
+    }
 
-        return actual.multiply(BigDecimal.valueOf(cantidad));
+    // sonar molesto
+    public void setCotizacionActual(BigDecimal nuevaCotizacion) {
+        this.cotizacionActual = nuevaCotizacion;
     }
 }
