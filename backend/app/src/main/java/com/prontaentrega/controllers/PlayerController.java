@@ -57,7 +57,9 @@ public class PlayerController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int perPage) {
 
-        Page<BolsaDeJugador> jugadores = playerService.search(liga, equipo, nombre, page, perPage);
+        int safePage = Math.max(page, 1);
+        int safePerPage = Math.clamp(perPage, 1, 50);
+        Page<BolsaDeJugador> jugadores = playerService.search(liga, equipo, nombre, safePage, safePerPage);
 
         List<PlayerResponse> players = jugadores.getContent().stream()
             .map(PlayerResponse::from)

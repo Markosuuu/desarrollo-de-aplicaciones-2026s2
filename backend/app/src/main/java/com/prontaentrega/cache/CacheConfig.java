@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import java.time.Duration;
 
 @Configuration
-@EnableCaching
+@EnableCaching(order = 200)
 public class CacheConfig {
 
     public static final String CATALOGO_JUGADORES = "catalogoJugadores";
