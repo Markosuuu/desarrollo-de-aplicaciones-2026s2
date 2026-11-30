@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createAuction } from "../../api/subastaApi";
 import "../../styles/userPage.css";
+import { toast } from "react-toastify";
 
 function obtenerFechaMinima() {
   const ahora = new Date();
@@ -81,6 +82,7 @@ export default function CrearSubastaModal({
         onCreated?.();
         onClose();
         void navigate("/subasta/" + response.id);
+        toast.success("Subasta creada!");
       }
     } catch (err) {
       setError(err.message || "No se pudo crear la subasta.");
@@ -90,15 +92,14 @@ export default function CrearSubastaModal({
   };
 
   return (
-    <div
-      className="user-page-dialog-backdrop"
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !loading) {
-          onClose();
-        }
-      }}
-    >
+    <div className="user-page-dialog-backdrop">
+      <button
+        type="button"
+        className="user-page-dialog-dismiss"
+        aria-label="Cerrar diálogo"
+        tabIndex={-1}
+        onClick={() => !loading && onClose()}
+      />
       <dialog
         open
         className="user-page-sell-dialog"
