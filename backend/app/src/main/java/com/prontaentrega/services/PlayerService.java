@@ -21,7 +21,6 @@ import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -78,10 +77,6 @@ public class PlayerService {
         return jugadorRepository.search(liga, normalize(equipo), normalize(nombre), pageable);
     }
 
-    @CacheEvict(cacheNames = CacheConfig.CATALOGO_JUGADORES, allEntries = true)
-    public void invalidarCatalogo() {
-    }
-
     /**
      * Actualiza el catalogo desde WhoScored preservando los datos locales
      * ante fallos del proveedor.
@@ -134,7 +129,7 @@ public class PlayerService {
             );
         }
 
-        eventPublisher.publishEvent(new CatalogoJugadoresModificadoEvent());
+        eventPublisher.publishEvent(new CatalogoJugadoresModificadoEvent("jugadores"));
 
         return RefreshCatalogResponse.success(
                 created,

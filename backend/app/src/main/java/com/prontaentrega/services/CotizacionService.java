@@ -83,7 +83,7 @@ public class CotizacionService {
                 estrategiaActiva.configuracion()
         );
 
-        eventPublisher.publishEvent(new CatalogoJugadoresModificadoEvent());
+        eventPublisher.publishEvent(new CatalogoJugadoresModificadoEvent("cotizaciones"));
 
         return new ResultadoRecotizacion(
                 estrategiaActiva.strategyId(),

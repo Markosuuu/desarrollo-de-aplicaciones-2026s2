@@ -1,4 +1,4 @@
 package com.prontaentrega.cache;
 
-public record CatalogoJugadoresModificadoEvent() {
+public record CatalogoJugadoresModificadoEvent(String origen) {
 }
