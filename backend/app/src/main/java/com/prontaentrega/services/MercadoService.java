@@ -248,7 +248,7 @@ public class MercadoService {
 
         BolsaDeJugador bolsaJugador = buscarJugador(jugadorId);
 
-        BigDecimal precioFinal = bolsaJugador.getCotizacionActual().multiply(BigDecimal.valueOf(cantidad));
+        BigDecimal precioFinal = bolsaJugador.calcularPrecioFinal(cantidad);
 
         validarCreditos(comprador, precioFinal);
 

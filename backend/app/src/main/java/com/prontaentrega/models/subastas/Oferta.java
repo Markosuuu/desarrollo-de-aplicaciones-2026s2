@@ -61,4 +61,7 @@ public class Oferta {
         return usuario.getId();
     }
 
+    public void esGanadora() {
+        this.esSuperior = true;
+    }
 }

@@ -69,4 +69,8 @@ public class BolsaDeJugador {
 
         this.tokensRestantes -=  cantidad;
     }
+
+    public BigDecimal calcularPrecioFinal(Integer cantidad) {
+        return this.cotizacionActual.multiply(BigDecimal.valueOf(cantidad));
+    }
 }

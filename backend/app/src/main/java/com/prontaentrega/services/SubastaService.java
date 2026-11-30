@@ -210,7 +210,7 @@ public class SubastaService {
         ofertaRepository.findOfertaGanadora(subasta.getId())
                 .ifPresentOrElse(
                         oferta -> {
-                            oferta.setEsSuperior(true);
+                            oferta.esGanadora();
                             ofertaRepository.save(oferta);
                             liquidarVenta(subasta, oferta);
                         },
