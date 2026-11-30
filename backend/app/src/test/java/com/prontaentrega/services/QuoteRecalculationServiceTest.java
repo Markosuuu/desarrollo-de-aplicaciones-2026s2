@@ -3,8 +3,7 @@ package com.prontaentrega.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import com.prontaentrega.models.cotizacion.DatosValoracion;
 import com.prontaentrega.models.cotizacion.estrategias.ConfiguracionEstrategiaPonderada;
@@ -25,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 /** Verifica la coordinación del servicio sin infraestructura de persistencia. */
 @ExtendWith(MockitoExtension.class)
@@ -44,7 +44,7 @@ class QuoteRecalculationServiceTest {
         org.mockito.Mockito.doReturn(ConfiguracionEstrategiaPonderada.class)
                 .when(strategyRepository).tipoConfiguracion("ponderada");
         CotizacionService recalculationService = new CotizacionService(
-                strategyRepository, historialCotizacionRepository, jugadorRepository,  List.of(strategy));
+                strategyRepository, historialCotizacionRepository, jugadorRepository,  List.of(strategy), mock(ApplicationEventPublisher.class));
         ConfiguracionEstrategiaPonderada config = new ConfiguracionEstrategiaPonderada(
                 BigDecimal.ONE, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
                 BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("2"));

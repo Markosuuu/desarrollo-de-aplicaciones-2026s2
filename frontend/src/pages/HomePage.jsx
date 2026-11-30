@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { fetchPlayers } from "../api/playerApi";
 import { useAuth } from "../context/AuthContext";
 import { Blobatar } from "@blobatar/react";
@@ -20,6 +20,12 @@ export default function HomePage() {
   const [searchEquipo, setSearchEquipo] = useState("");
   const [searchLiga, setSearchLiga] = useState("");
 
+  const DEBOUNCE_MS = 400;
+
+  const [debouncedName, setDebouncedName] = useState("");
+  const [debouncedEquipo, setDebouncedEquipo] = useState("");
+  const appliedFilters = useRef({ nombre: "", equipo: "" });
+
   const LIGAS = [
     "LaLiga",
     "Bundesliga",
@@ -34,6 +40,7 @@ export default function HomePage() {
     total: 0,
     totalPaginas: 1,
   });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -47,8 +54,8 @@ export default function HomePage() {
     fetchPlayers({
       page,
       perPage: PAGE_SIZE,
-      nombre: searchName.trim() || undefined,
-      equipo: searchEquipo.trim() || undefined,
+      nombre: debouncedName || undefined,
+      equipo: debouncedEquipo || undefined,
       liga: searchLiga || undefined,
       token: token,
     })
@@ -87,7 +94,26 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [page, searchName, searchEquipo, searchLiga, token]);
+  }, [page, debouncedName, debouncedEquipo, searchLiga, token]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      const nombre = searchName.trim();
+      const equipo = searchEquipo.trim();
+      const previous = appliedFilters.current;
+
+      if (nombre === previous.nombre && equipo === previous.equipo) {
+        return;
+      }
+
+      appliedFilters.current = { nombre, equipo };
+      setDebouncedName(nombre);
+      setDebouncedEquipo(equipo);
+      setPage(1);
+    }, DEBOUNCE_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchName, searchEquipo]);
 
   const filteredPlayers = useMemo(() => {
     const normalizedName = searchName.trim().toLowerCase();
@@ -109,12 +135,10 @@ export default function HomePage() {
   const totalPages = Math.max(pagination.totalPaginas || 1, 1);
 
   const handleSearchName = (event) => {
-    setPage(1);
     setSearchName(event.target.value);
   };
 
   const handleSearchEquipo = (event) => {
-    setPage(1);
     setSearchEquipo(event.target.value);
   };
 
@@ -154,8 +178,6 @@ export default function HomePage() {
             <h2>Catálogo de jugadores</h2>
           </div>
           <div className="catalog-header">
-            
-
             <label className="search-field" aria-label="Buscar jugadores">
               <span className="search-label">Buscar por nombre</span>
               <input
@@ -221,7 +243,7 @@ export default function HomePage() {
                   <Link
                     key={player.id ?? `${player.nombre}-${player.equipo}`}
                     className="player-card"
-                    onClick={() => navigate('/player/'+player.id)}
+                    onClick={() => navigate("/player/" + player.id)}
                   >
                     <div className="player-card__top">
                       <span className="player-position">

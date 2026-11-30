@@ -3,11 +3,7 @@ package com.prontaentrega.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import com.prontaentrega.models.cotizacion.ConfiguracionEstrategiaCotizacion;
 import com.prontaentrega.models.cotizacion.HistorialCotizacion;
@@ -45,6 +41,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Verifica la coordinación administrativa sin cargar base de datos. */
@@ -80,7 +77,7 @@ class CotizacionServiceTest extends AbstractIntegrationTest {
         when(strategyRepository.estrategiaIdsConfigurables())
                 .thenReturn(java.util.Set.of("ponderada", "ponderada-con-penalizacion"));
         administrationService = new CotizacionService(strategyRepository, historialRepository, jugadorRepository,
-                List.of(new EstrategiaPonderada(), new EstrategiaPonderadaConPenalizacion()));
+                List.of(new EstrategiaPonderada(), new EstrategiaPonderadaConPenalizacion()), mock(ApplicationEventPublisher.class));
 
         jugador = crearJugador();
         fechaBuscada = LocalDate.of(2026, 11, 10);

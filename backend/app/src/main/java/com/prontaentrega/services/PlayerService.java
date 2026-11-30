@@ -1,6 +1,8 @@
 package com.prontaentrega.services;
 
 import com.prontaentrega.auditoria.Auditable;
+import com.prontaentrega.cache.CacheConfig;
+import com.prontaentrega.cache.CatalogoJugadoresModificadoEvent;
 import com.prontaentrega.metrics.metricsTypes.CountedOperation;
 import com.prontaentrega.metrics.metricsTypes.TimedOperation;
 import com.prontaentrega.models.jugadores.BolsaDeJugador;
@@ -19,6 +21,9 @@ import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -37,13 +42,16 @@ public class PlayerService {
     private final PlayerScrapper playerScrapper;
     private final ScrappedPlayerMapper scrappedPlayerMapper;
 
+    private final ApplicationEventPublisher eventPublisher;
+
     public PlayerService(JugadorRepository jugadorRepository,
                          PlayerScrapper playerScrapper,
-                         ScrappedPlayerMapper scrappedPlayerMapper, PersistenceManager playerPersistenceManager) {
+                         ScrappedPlayerMapper scrappedPlayerMapper, PersistenceManager playerPersistenceManager, ApplicationEventPublisher eventPublisher) {
         this.jugadorRepository = jugadorRepository;
         this.playerScrapper = playerScrapper;
         this.scrappedPlayerMapper = scrappedPlayerMapper;
         this.playerPersistenceManager = playerPersistenceManager;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -58,12 +66,20 @@ public class PlayerService {
      */
     @Transactional(readOnly = true)
     @Auditable("search")
+    @Cacheable(
+            cacheNames = CacheConfig.CATALOGO_JUGADORES,
+            key = "{#liga, #equipo, #nombre?.trim()?.toLowerCase(), #page, #perPage}"
+    )
     public Page<BolsaDeJugador> search(Liga liga, String equipo, String nombre, int page, int perPage) {
         int safePage = Math.max(page, 1);
         int safePerPage = Math.clamp(perPage, 1, 50);
 
         Pageable pageable = PageRequest.of(safePage - 1, safePerPage);
         return jugadorRepository.search(liga, normalize(equipo), normalize(nombre), pageable);
+    }
+
+    @CacheEvict(cacheNames = CacheConfig.CATALOGO_JUGADORES, allEntries = true)
+    public void invalidarCatalogo() {
     }
 
     /**
@@ -117,6 +133,8 @@ public class PlayerService {
                     "No se pudo completar la actualizacion. El proveedor no produjo registros utiles."
             );
         }
+
+        eventPublisher.publishEvent(new CatalogoJugadoresModificadoEvent());
 
         return RefreshCatalogResponse.success(
                 created,
