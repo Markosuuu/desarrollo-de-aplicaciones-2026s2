@@ -158,7 +158,7 @@
 }
 
 .user-page-sell-dialog {
-  position: static;
+  position: relative;
   margin: 0;
   width: min(100%, 440px);
   padding: 1.5rem;
@@ -325,9 +325,4 @@ body[data-theme="dark"] .user-page-sell-menu {
   border: 0;
   background: transparent;
   cursor: default;
-}
-
-.user-page-sell-dialog {
-  position: relative;
-  margin: 0;
 }
