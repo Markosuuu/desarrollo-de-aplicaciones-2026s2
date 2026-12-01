@@ -1,4 +1,4 @@
-package com.prontaentrega.services.metricas;
+package com.prontaentrega.metrics;
 
 import com.prontaentrega.models.mercado.EstadoAnuncioVenta;
 import com.prontaentrega.persistence.repository.AnuncioVentaRepository;
