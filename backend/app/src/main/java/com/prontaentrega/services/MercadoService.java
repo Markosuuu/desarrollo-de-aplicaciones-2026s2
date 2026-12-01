@@ -30,7 +30,7 @@ import com.prontaentrega.services.dto.ResumenInventarioTokensResponse;
 import com.prontaentrega.services.exceptions.auth.UsuarioNoEncontradoException;
 import com.prontaentrega.services.exceptions.jugadores.JugadorNoEncontradoException;
 import com.prontaentrega.services.exceptions.mercado.*;
-import com.prontaentrega.services.metricas.MercadoMetrics;
+import com.prontaentrega.metrics.MercadoMetrics;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -124,7 +124,6 @@ public class MercadoService {
      */
     @Transactional
     @Auditable("comprar")
-    @CountedOperation("mercado.compras")
     public void comprar(UUID compradorId, UUID anuncioId, Integer cantidadSolicitada) {
         AnuncioVenta anuncio = buscarAnuncio(anuncioId);
 
