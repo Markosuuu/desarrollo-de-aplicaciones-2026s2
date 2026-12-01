@@ -14,10 +14,11 @@ import java.time.Duration;
 public class CacheConfig {
 
     public static final String CATALOGO_JUGADORES = "catalogoJugadores";
+    public static final String RANKING_JUGADORES = "rankingJugadores";
 
     @Bean
     public CacheManager cacheManager() {
-        CaffeineCacheManager manager = new CaffeineCacheManager(CATALOGO_JUGADORES);
+        CaffeineCacheManager manager = new CaffeineCacheManager(CATALOGO_JUGADORES, RANKING_JUGADORES);
         manager.setCaffeine(Caffeine.newBuilder()
                 .maximumSize(2_000)
                 .expireAfterWrite(Duration.ofHours(1))

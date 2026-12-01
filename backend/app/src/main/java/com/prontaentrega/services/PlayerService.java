@@ -149,6 +149,7 @@ public class PlayerService {
 
     @Transactional
     @Auditable("getRanking")
+    @Cacheable(cacheNames = CacheConfig.RANKING_JUGADORES, key = "{#page, #perPage}")
     public Page<BolsaDeJugador> getRanking(int page, int perPage) {
         int safePage = Math.max(page, 1);
         int safePerPage = Math.clamp(perPage, 1, 50);
