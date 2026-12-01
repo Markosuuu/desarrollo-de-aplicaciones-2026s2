@@ -153,15 +153,18 @@ public class PlayerController {
     @GetMapping("/players/ranking")
     public ResponseEntity<CatalogResponse> getRanking(@RequestParam(defaultValue = "1") int page,
                                                       @RequestParam(defaultValue = "20") int perPage) {
-        Page<BolsaDeJugador> jugadores = playerService.getRanking(page, perPage);
+        int safePage = Math.max(page, 1);
+        int safePerPage = Math.clamp(perPage, 1, 50);
+
+        Page<BolsaDeJugador> jugadores = playerService.getRanking(safePage, safePerPage);
 
         List<PlayerResponse> players = jugadores.getContent().stream()
                 .map(PlayerResponse::from)
                 .toList();
 
-        var response = new CatalogResponse(players, new CatalogResponse.Paginacion(
-                page,
-                perPage,
+        CatalogResponse response = new CatalogResponse(players, new CatalogResponse.Paginacion(
+                safePage,
+                safePerPage,
                 jugadores.getTotalElements(),
                 jugadores.getTotalPages()
         ));

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.List;
+
 @Component
 public class CatalogoCacheInvalidator {
 
@@ -21,10 +23,12 @@ public class CatalogoCacheInvalidator {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void alModificarseElCatalogo(CatalogoJugadoresModificadoEvent evento) {
-        Cache cache = cacheManager.getCache(CacheConfig.CATALOGO_JUGADORES);
-        if (cache != null) {
-            cache.clear();
-            log.info("Caché del catálogo de jugadores invalidado (origen: {})", evento.origen());
-        }
+        List.of(CacheConfig.CATALOGO_JUGADORES, CacheConfig.RANKING_JUGADORES).forEach(nombre -> {
+            Cache cache = cacheManager.getCache(nombre);
+            if (cache != null) {
+                cache.clear();
+            }
+        });
+        log.info("Cachés de jugadores invalidados (origen: {})", evento.origen());
     }
 }
